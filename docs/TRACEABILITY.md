@@ -1,0 +1,18 @@
+# Spec traceability (test IDs from IAM_Dashboard.md §Testing)
+
+Test results from the last run on 2026-12-18 (local, MySQL 8.4): **PHPUnit 67 passed (258 assertions), Vitest 10 passed.**
+
+| Spec ID | What is covered | Where |
+|---|---|---|
+| AUTH-01 | Valid login and session-id rotation, login by username, identical generic error for a wrong password and an unknown account, lockout after repeated failures (even with the correct password afterwards), MFA challenge, single-use recovery code, reset-token replay denied, weak password rejected, security headers | `host/tests/Feature/AuthTest.php` |
+| AUTH-02 | Inactive, suspended, locked or expired membership denied on the next request. Revoked session rejected on the next request (same cookie). Privileged user without MFA forced to enrol | `AuthTest.php` |
+| TEN-01 | Forged URL (404), forged command (404, nothing changed), search and counts limited to the tenant, export limited to the tenant, context switch without membership refused, valid switch rotates the session, scope-tree endpoint does not leak other tenants | `TenancyTest.php` |
+| RBAC-01 | Default deny on pages and commands (denial audited), self service without admin roles, deny overrides allow, scope required (out of scope = 404, list filtered), expired or future assignments grant nothing, navigation is permission-aware, permission change applies on the next request | `RbacTest.php` |
+| RBAC-02 | Cannot grant beyond own authority, cannot self-assign, last Super Admin invariant, protected roles cannot be edited, step-up required | `RbacTest.php` |
+| FIELD-01 | Hidden field absent from list, detail and CSV export. Masked value never leaks. Forbidden write rejected with nothing changed. Most restrictive rule wins. Condition boundaries (amount, currency, status, business hours, unknown schema) | `FieldPermissionTest.php` |
+| USER-01 | Create gives a pending user with an invitation and a normalized email, duplicate email rejected, invitation accepted once (replay denied), state machine including invalid transitions, reason required, activation needs a role, offboarding keeps history, stale update gives 409, filters and pagination, lock/unlock, scheduled expiry, CSV column alignment | `UserLifecycleTest.php`, `TenancyTest.php` |
+| APP-01 | **Deferred (P1).** Approvals are not implemented. The test asserts the commands are not registered and the page renders as unavailable | `PackageIntegrationTest.php` |
+| AUD-01 | Successful and denied actions audited, secrets never written, SQL UPDATE blocked, hash chain detects deletion, retention pruning keeps the chain verifiable, business change rolled back when the audit write fails | `AuditTest.php` |
+| UI-01 | Components: reason-required confirm, form step validation, read-only email in edit, deferred page has no actions, timezone formatting. Manual: every sitemap page rendered without console errors in the browser, mobile width (375 px) checked on the user list, create-user wizard completed end to end. **Not done:** automated screen-reader audit, 768/1440/1920 visual regression | `resources/js/__tests__/components.test.js`; manual checks |
+| KPI-01 | Counts match fixtures (archived excluded), MFA coverage N/A when there is nothing to measure, scoped viewer counts, no cache leak between tenants, 7-day zero-filled trend in local time | `DashboardKpiTest.php` |
+| PKG-01 | Every sitemap page routed, every action wired or explicitly deferred, host user model and resolver used, catalog sync idempotent, bootstrap admin command, frontend build passes | `PackageIntegrationTest.php`, `npm run build` |

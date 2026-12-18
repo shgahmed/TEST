@@ -1,0 +1,45 @@
+# Host business-module permission manifest (EstateOS property management demo).
+# IAM registers these keys in its catalog; the host modules enforce them through
+# EstateOS\IAM\Authorization\AuthorizationService with their own Target (location + attributes).
+module: estateos-property
+permissions:
+  - { key: property.setup.view, label: Property Setup — view }
+  - { key: property.setup.create, label: Property Setup — add }
+  - { key: property.setup.edit, label: Property Setup — edit }
+  - { key: property.setup.delete, label: Property Setup — delete, sensitive: true }
+  - { key: property.setup.export, label: Property Setup — export }
+  - { key: property.buildings.view, label: Building Setup — view }
+  - { key: property.buildings.create, label: Building Setup — add }
+  - { key: property.buildings.edit, label: Building Setup — edit }
+  - { key: property.buildings.delete, label: Building Setup — delete, sensitive: true }
+  - { key: property.buildings.export, label: Building Setup — export }
+  - { key: property.units.view, label: Unit Setup — view }
+  - { key: property.units.create, label: Unit Setup — add }
+  - { key: property.units.edit, label: Unit Setup — edit }
+  - { key: property.units.delete, label: Unit Setup — delete, sensitive: true }
+  - { key: property.tenants.view, label: Tenant Management — view }
+  - { key: property.tenants.create, label: Tenant Management — add }
+  - { key: property.tenants.edit, label: Tenant Management — edit }
+  - { key: property.tenants.delete, label: Tenant Management — delete, sensitive: true }
+  - { key: property.tenants.export, label: Tenant Management — export }
+  - { key: property.leases.view, label: Lease Management — view }
+  - { key: property.leases.create, label: Lease Management — add }
+  - { key: property.leases.edit, label: Lease Management — edit }
+  - { key: property.leases.approve, label: Lease Management — approve, sensitive: true }
+  - { key: property.leases.export, label: Lease Management — export }
+  - { key: property.rent.view, label: Rent Collection — view }
+  - { key: property.rent.create, label: Rent Collection — add }
+  - { key: property.rent.edit, label: Rent Collection — edit }
+  - { key: property.rent.approve, label: Rent Collection — approve, sensitive: true }
+  - { key: property.rent.export, label: Rent Collection — export }
+  - { key: property.expenses.view, label: Expense Management — view }
+  - { key: property.expenses.create, label: Expense Management — add }
+  - { key: property.expenses.edit, label: Expense Management — edit }
+  - { key: property.expenses.approve, label: Expense Management — approve, sensitive: true }
+  - { key: property.expenses.export, label: Expense Management — export }
+  - { key: property.maintenance.view, label: Maintenance — view }
+  - { key: property.maintenance.create, label: Maintenance — add }
+  - { key: property.maintenance.edit, label: Maintenance — edit }
+  - { key: property.maintenance.approve, label: Maintenance — approve }
+  - { key: property.reports.view, label: Financial Reports — view, sensitive: true }
+  - { key: property.reports.export, label: Financial Reports — export, sensitive: true }

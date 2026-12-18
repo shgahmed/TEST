@@ -1,0 +1,1147 @@
+schema_version: '1.0'
+module: estateos-iam
+format: YAML application sitemap (not SEO XML)
+route_prefix: /iam
+defaults:
+  middleware:
+  - web
+  - auth
+  - verified
+  - iam.account-valid
+  - iam.mfa-policy
+  - iam.context
+  authorization: deny by default; policy and scope checks on every request
+  mutation_method: POST for commands; PATCH for edits; never GET
+  route_parameters: resolve within authorized tenant scope
+  navigation: show only authorized pages
+public_routes:
+- path: /login
+  name: login
+  middleware:
+  - guest
+  - throttle
+- path: /forgot-password
+  name: password.request
+  middleware:
+  - guest
+  - throttle
+- path: /reset-password/{token}
+  name: password.reset
+  middleware:
+  - guest
+  - throttle
+- path: /invite/{token}
+  name: invite.accept
+  middleware:
+  - guest
+  - throttle
+- path: /two-factor-challenge
+  name: mfa.challenge
+  middleware:
+  - pre-auth
+  - throttle
+groups:
+- label: Dashboard
+  pages:
+  - id: dashboard
+    label: IAM Dashboard
+    path: /iam/dashboard
+    route_name: iam.dashboard
+    component: IAM/Dashboard.vue
+    priority: P0
+    navigation: true
+    permission: iam.dashboard.view
+    content:
+    - KPI cards
+    - login trend
+    - MFA coverage
+    - primary user type distribution
+    - action center
+    - recent activity
+    - module usage
+    actions: []
+- label: User Management
+  pages:
+  - id: users
+    label: User List
+    path: /iam/users
+    route_name: iam.users
+    component: IAM/Users.vue
+    priority: P0
+    navigation: true
+    permission: iam.users.view
+    content:
+    - Search
+    - filters
+    - paginated table
+    - selection
+    - status
+    - role
+    - property
+    - expiry
+    - last login
+    actions:
+    - id: export
+      permission: iam.users.export
+      method: POST
+      endpoint: /iam/commands/users/export
+      requires_policy: true
+      audit: true
+    - id: import
+      permission: iam.users.import
+      method: POST
+      endpoint: /iam/commands/users/import
+      requires_policy: true
+      audit: true
+    - id: bulk-status
+      permission: iam.users.bulk-status
+      method: POST
+      endpoint: /iam/commands/users/bulk-status
+      requires_policy: true
+      audit: true
+    - id: bulk-assign
+      permission: iam.users.bulk-assign
+      method: POST
+      endpoint: /iam/commands/users/bulk-assign
+      requires_policy: true
+      audit: true
+  - id: users.create
+    label: Create User
+    path: /iam/users/create
+    route_name: iam.users.create
+    component: IAM/Users/Create.vue
+    priority: P0
+    navigation: false
+    permission: iam.users.create
+    content:
+    - Basic Information
+    - Access & Role
+    - Data Access
+    - Security
+    - Preferences
+    - Review
+    actions:
+    - id: create
+      permission: iam.users.create
+      method: POST
+      endpoint: /iam/commands/users/create/create
+      requires_policy: true
+      audit: true
+  - id: users.detail
+    label: User Profile
+    path: /iam/users/{user}
+    route_name: iam.users.detail
+    component: IAM/Users/Detail.vue
+    priority: P0
+    navigation: false
+    permission: iam.users.view
+    content:
+    - Overview
+    - roles
+    - scopes
+    - sessions
+    - activity
+    - status history
+    actions:
+    - id: activate
+      permission: iam.users.activate
+      method: POST
+      endpoint: /iam/commands/users/detail/activate/{target}
+      requires_policy: true
+      audit: true
+    - id: deactivate
+      permission: iam.users.deactivate
+      method: POST
+      endpoint: /iam/commands/users/detail/deactivate/{target}
+      requires_policy: true
+      audit: true
+    - id: lock
+      permission: iam.users.lock
+      method: POST
+      endpoint: /iam/commands/users/detail/lock/{target}
+      requires_policy: true
+      audit: true
+    - id: unlock
+      permission: iam.users.unlock
+      method: POST
+      endpoint: /iam/commands/users/detail/unlock/{target}
+      requires_policy: true
+      audit: true
+    - id: suspend
+      permission: iam.users.suspend
+      method: POST
+      endpoint: /iam/commands/users/detail/suspend/{target}
+      requires_policy: true
+      audit: true
+    - id: archive
+      permission: iam.users.archive
+      method: POST
+      endpoint: /iam/commands/users/detail/archive/{target}
+      requires_policy: true
+      audit: true
+    - id: invite
+      permission: iam.users.invite
+      method: POST
+      endpoint: /iam/commands/users/detail/invite/{target}
+      requires_policy: true
+      audit: true
+    - id: reset-password
+      permission: iam.users.reset-password
+      method: POST
+      endpoint: /iam/commands/users/detail/reset-password/{target}
+      requires_policy: true
+      audit: true
+    - id: revoke-sessions
+      permission: iam.users.revoke-sessions
+      method: POST
+      endpoint: /iam/commands/users/detail/revoke-sessions/{target}
+      requires_policy: true
+      audit: true
+    - id: clone
+      permission: iam.users.clone
+      method: POST
+      endpoint: /iam/commands/users/detail/clone/{target}
+      requires_policy: true
+      audit: true
+  - id: users.edit
+    label: Edit User
+    path: /iam/users/{user}/edit
+    route_name: iam.users.edit
+    component: IAM/Users/Edit.vue
+    priority: P0
+    navigation: false
+    permission: iam.users.edit
+    content:
+    - Same tabs as create
+    - version check
+    - change summary
+    actions:
+    - id: edit
+      permission: iam.users.edit
+      method: PATCH
+      endpoint: /iam/commands/users/edit/edit/{target}
+      requires_policy: true
+      audit: true
+  - id: groups
+    label: User Groups
+    path: /iam/groups
+    route_name: iam.groups
+    component: IAM/Groups.vue
+    priority: P2
+    navigation: true
+    permission: iam.groups.view
+    content:
+    - Group membership
+    - no implicit permissions
+    actions:
+    - id: create
+      permission: iam.groups.create
+      method: POST
+      endpoint: /iam/commands/groups/create
+      requires_policy: true
+      audit: true
+    - id: edit
+      permission: iam.groups.edit
+      method: PATCH
+      endpoint: /iam/commands/groups/edit/{target}
+      requires_policy: true
+      audit: true
+    - id: archive
+      permission: iam.groups.archive
+      method: POST
+      endpoint: /iam/commands/groups/archive/{target}
+      requires_policy: true
+      audit: true
+    - id: assign
+      permission: iam.groups.assign
+      method: POST
+      endpoint: /iam/commands/groups/assign/{target}
+      requires_policy: true
+      audit: true
+  - id: service-accounts
+    label: Service Accounts
+    path: /iam/service-accounts
+    route_name: iam.service-accounts
+    component: IAM/ServiceAccounts.vue
+    priority: P2
+    navigation: true
+    permission: iam.service-accounts.view
+    content:
+    - Owner
+    - scopes
+    - token expiry
+    - last used
+    actions:
+    - id: create
+      permission: iam.service-accounts.create
+      method: POST
+      endpoint: /iam/commands/service-accounts/create
+      requires_policy: true
+      audit: true
+    - id: rotate
+      permission: iam.service-accounts.rotate
+      method: POST
+      endpoint: /iam/commands/service-accounts/rotate/{target}
+      requires_policy: true
+      audit: true
+    - id: revoke
+      permission: iam.service-accounts.revoke
+      method: POST
+      endpoint: /iam/commands/service-accounts/revoke/{target}
+      requires_policy: true
+      audit: true
+- label: Role & Permission
+  pages:
+  - id: roles
+    label: Role Setup
+    path: /iam/roles
+    route_name: iam.roles
+    component: IAM/Roles.vue
+    priority: P0
+    navigation: true
+    permission: iam.roles.view
+    content:
+    - Role list
+    - protected roles
+    - assignment counts
+    actions:
+    - id: create
+      permission: iam.roles.create
+      method: POST
+      endpoint: /iam/commands/roles/create
+      requires_policy: true
+      audit: true
+    - id: edit
+      permission: iam.roles.edit
+      method: PATCH
+      endpoint: /iam/commands/roles/edit/{target}
+      requires_policy: true
+      audit: true
+    - id: archive
+      permission: iam.roles.archive
+      method: POST
+      endpoint: /iam/commands/roles/archive/{target}
+      requires_policy: true
+      audit: true
+    - id: clone
+      permission: iam.roles.clone
+      method: POST
+      endpoint: /iam/commands/roles/clone/{target}
+      requires_policy: true
+      audit: true
+    - id: compare
+      permission: iam.roles.compare
+      method: GET
+      endpoint: /iam/commands/roles/compare
+      requires_policy: true
+      audit: false
+  - id: roles.detail
+    label: Role Detail
+    path: /iam/roles/{role}
+    route_name: iam.roles.detail
+    component: IAM/Roles/Detail.vue
+    priority: P0
+    navigation: false
+    permission: iam.roles.view
+    content:
+    - Members
+    - grants
+    - history
+    - effective dates
+    actions:
+    - id: assign
+      permission: iam.roles.assign
+      method: POST
+      endpoint: /iam/commands/roles/detail/assign/{target}
+      requires_policy: true
+      audit: true
+    - id: unassign
+      permission: iam.roles.unassign
+      method: POST
+      endpoint: /iam/commands/roles/detail/unassign/{target}
+      requires_policy: true
+      audit: true
+  - id: permissions
+    label: Permission Matrix
+    path: /iam/permissions
+    route_name: iam.permissions
+    component: IAM/Permissions.vue
+    priority: P0
+    navigation: true
+    permission: iam.permissions.view
+    content:
+    - Module/page/action matrix
+    - search
+    - select visible
+    - preview diff
+    - save
+    actions:
+    - id: configure
+      permission: iam.permissions.configure
+      method: POST
+      endpoint: /iam/commands/permissions/configure
+      requires_policy: true
+      audit: true
+  - id: user-permissions
+    label: User Permissions
+    path: /iam/user-permissions
+    route_name: iam.user-permissions
+    component: IAM/UserPermissions.vue
+    priority: P1
+    navigation: true
+    permission: iam.user-permissions.view
+    content:
+    - Explicit allow/deny
+    - justification
+    - expiry
+    - effective preview
+    actions:
+    - id: configure
+      permission: iam.user-permissions.configure
+      method: POST
+      endpoint: /iam/commands/user-permissions/configure
+      requires_policy: true
+      audit: true
+  - id: permission-catalog
+    label: Permission Catalog
+    path: /iam/permission-catalog
+    route_name: iam.permission-catalog
+    component: IAM/PermissionCatalog.vue
+    priority: P0
+    navigation: true
+    permission: iam.permission-catalog.view
+    content:
+    - Registered modules
+    - pages
+    - actions
+    - deprecated keys
+    actions: []
+  - id: access-reviews
+    label: Access Reviews
+    path: /iam/access-reviews
+    route_name: iam.access-reviews
+    component: IAM/AccessReviews.vue
+    priority: P2
+    navigation: true
+    permission: iam.access-reviews.view
+    content:
+    - Review campaigns
+    - reviewer
+    - decision
+    - due date
+    actions:
+    - id: create
+      permission: iam.access-reviews.create
+      method: POST
+      endpoint: /iam/commands/access-reviews/create
+      requires_policy: true
+      audit: true
+    - id: certify
+      permission: iam.access-reviews.certify
+      method: POST
+      endpoint: /iam/commands/access-reviews/certify/{target}
+      requires_policy: true
+      audit: true
+    - id: revoke
+      permission: iam.access-reviews.revoke
+      method: POST
+      endpoint: /iam/commands/access-reviews/revoke/{target}
+      requires_policy: true
+      audit: true
+- label: Data Access Control
+  pages:
+  - id: data-access
+    label: Data Access
+    path: /iam/data-access
+    route_name: iam.data-access
+    component: IAM/DataAccess.vue
+    priority: P0
+    navigation: true
+    permission: iam.data-access.view
+    content:
+    - Organization
+    - company
+    - branch
+    - property
+    - building
+    - floor
+    - unit
+    - department
+    - cost center
+    - project
+    - record ownership
+    actions:
+    - id: assign
+      permission: iam.data-access.assign
+      method: POST
+      endpoint: /iam/commands/data-access/assign/{target}
+      requires_policy: true
+      audit: true
+    - id: revoke
+      permission: iam.data-access.revoke
+      method: POST
+      endpoint: /iam/commands/data-access/revoke/{target}
+      requires_policy: true
+      audit: true
+  - id: field-permissions
+    label: Field Permissions
+    path: /iam/field-permissions
+    route_name: iam.field-permissions
+    component: IAM/FieldPermissions.vue
+    priority: P1
+    navigation: true
+    permission: iam.field-permissions.view
+    content:
+    - Hidden
+    - Masked
+    - Read-only
+    - Editable
+    actions:
+    - id: configure
+      permission: iam.field-permissions.configure
+      method: POST
+      endpoint: /iam/commands/field-permissions/configure
+      requires_policy: true
+      audit: true
+  - id: conditions
+    label: Conditional Permissions
+    path: /iam/conditions
+    route_name: iam.conditions
+    component: IAM/Conditions.vue
+    priority: P1
+    navigation: true
+    permission: iam.conditions.view
+    content:
+    - Typed predicates
+    - amount
+    - currency
+    - status
+    - time
+    - ownership
+    actions:
+    - id: configure
+      permission: iam.conditions.configure
+      method: POST
+      endpoint: /iam/commands/conditions/configure
+      requires_policy: true
+      audit: true
+- label: Approval Management
+  pages:
+  - id: approvals
+    label: Approval Inbox
+    path: /iam/approvals
+    route_name: iam.approvals
+    component: IAM/Approvals.vue
+    priority: P1
+    navigation: true
+    permission: iam.approvals.view
+    content:
+    - My tasks
+    - pending requests
+    - decision history
+    - reason
+    actions:
+    - id: approve
+      permission: iam.approvals.approve
+      method: POST
+      endpoint: /iam/commands/approvals/approve/{target}
+      requires_policy: true
+      audit: true
+    - id: reject
+      permission: iam.approvals.reject
+      method: POST
+      endpoint: /iam/commands/approvals/reject/{target}
+      requires_policy: true
+      audit: true
+    - id: return
+      permission: iam.approvals.return
+      method: POST
+      endpoint: /iam/commands/approvals/return/{target}
+      requires_policy: true
+      audit: true
+    - id: verify
+      permission: iam.approvals.verify
+      method: POST
+      endpoint: /iam/commands/approvals/verify/{target}
+      requires_policy: true
+      audit: true
+    - id: authorize
+      permission: iam.approvals.authorize
+      method: POST
+      endpoint: /iam/commands/approvals/authorize/{target}
+      requires_policy: true
+      audit: true
+  - id: approvals.detail
+    label: Approval Detail
+    path: /iam/approvals/{request}
+    route_name: iam.approvals.detail
+    component: IAM/Approvals/Detail.vue
+    priority: P1
+    navigation: false
+    permission: iam.approvals.view
+    content:
+    - Immutable request snapshot
+    - steps
+    - timeline
+    actions: []
+  - id: workflows
+    label: Approval Hierarchy
+    path: /iam/workflows
+    route_name: iam.workflows
+    component: IAM/Workflows.vue
+    priority: P1
+    navigation: true
+    permission: iam.workflows.view
+    content:
+    - Versioned sequential/parallel steps
+    - quorum
+    - escalation
+    actions:
+    - id: create
+      permission: iam.workflows.create
+      method: POST
+      endpoint: /iam/commands/workflows/create
+      requires_policy: true
+      audit: true
+    - id: edit
+      permission: iam.workflows.edit
+      method: PATCH
+      endpoint: /iam/commands/workflows/edit/{target}
+      requires_policy: true
+      audit: true
+    - id: publish
+      permission: iam.workflows.publish
+      method: POST
+      endpoint: /iam/commands/workflows/publish
+      requires_policy: true
+      audit: true
+    - id: archive
+      permission: iam.workflows.archive
+      method: POST
+      endpoint: /iam/commands/workflows/archive/{target}
+      requires_policy: true
+      audit: true
+  - id: authority-limits
+    label: Authority Limits
+    path: /iam/authority-limits
+    route_name: iam.authority-limits
+    component: IAM/AuthorityLimits.vue
+    priority: P1
+    navigation: true
+    permission: iam.authority-limits.view
+    content:
+    - Role/designation
+    - company
+    - currency
+    - amount
+    - validity
+    actions:
+    - id: configure
+      permission: iam.authority-limits.configure
+      method: POST
+      endpoint: /iam/commands/authority-limits/configure
+      requires_policy: true
+      audit: true
+  - id: delegations
+    label: Delegation
+    path: /iam/delegations
+    route_name: iam.delegations
+    component: IAM/Delegations.vue
+    priority: P1
+    navigation: true
+    permission: iam.delegations.view
+    content:
+    - Delegate
+    - scope
+    - start/end
+    - no onward delegation
+    actions:
+    - id: create
+      permission: iam.delegations.create
+      method: POST
+      endpoint: /iam/commands/delegations/create
+      requires_policy: true
+      audit: true
+    - id: revoke
+      permission: iam.delegations.revoke
+      method: POST
+      endpoint: /iam/commands/delegations/revoke/{target}
+      requires_policy: true
+      audit: true
+- label: Security Management
+  pages:
+  - id: security
+    label: Security Overview
+    path: /iam/security
+    route_name: iam.security
+    component: IAM/Security.vue
+    priority: P0
+    navigation: true
+    permission: iam.security.view
+    content:
+    - MFA coverage
+    - failed logins
+    - alerts
+    actions: []
+  - id: password-policy
+    label: Password Policy
+    path: /iam/security/password-policy
+    route_name: iam.password-policy
+    component: IAM/PasswordPolicy.vue
+    priority: P0
+    navigation: true
+    permission: iam.password-policy.view
+    content:
+    - Length
+    - compromised check
+    - reset TTL
+    actions:
+    - id: configure
+      permission: iam.password-policy.configure
+      method: POST
+      endpoint: /iam/commands/password-policy/configure
+      requires_policy: true
+      audit: true
+  - id: mfa-policy
+    label: MFA Policy
+    path: /iam/security/mfa
+    route_name: iam.mfa-policy
+    component: IAM/MfaPolicy.vue
+    priority: P0
+    navigation: true
+    permission: iam.mfa-policy.view
+    content:
+    - Mandatory privileged MFA
+    - recovery workflow
+    actions:
+    - id: configure
+      permission: iam.mfa-policy.configure
+      method: POST
+      endpoint: /iam/commands/mfa-policy/configure
+      requires_policy: true
+      audit: true
+    - id: reset
+      permission: iam.mfa-policy.reset
+      method: POST
+      endpoint: /iam/commands/mfa-policy/reset
+      requires_policy: true
+      audit: true
+  - id: sessions
+    label: Active Sessions
+    path: /iam/sessions
+    route_name: iam.sessions
+    component: IAM/Sessions.vue
+    priority: P0
+    navigation: true
+    permission: iam.sessions.view
+    content:
+    - User
+    - device
+    - last activity
+    - revoke
+    actions:
+    - id: revoke
+      permission: iam.sessions.revoke
+      method: POST
+      endpoint: /iam/commands/sessions/revoke/{target}
+      requires_policy: true
+      audit: true
+  - id: ip-rules
+    label: IP & Login Rules
+    path: /iam/security/ip-rules
+    route_name: iam.ip-rules
+    component: IAM/IpRules.vue
+    priority: P0
+    navigation: true
+    permission: iam.ip-rules.view
+    content:
+    - CIDR
+    - access hours
+    - timezone
+    actions:
+    - id: configure
+      permission: iam.ip-rules.configure
+      method: POST
+      endpoint: /iam/commands/ip-rules/configure
+      requires_policy: true
+      audit: true
+  - id: alerts
+    label: Security Alerts
+    path: /iam/security/alerts
+    route_name: iam.alerts
+    component: IAM/Alerts.vue
+    priority: P1
+    navigation: true
+    permission: iam.alerts.view
+    content:
+    - Severity
+    - event
+    - owner
+    - resolution
+    actions:
+    - id: acknowledge
+      permission: iam.alerts.acknowledge
+      method: POST
+      endpoint: /iam/commands/alerts/acknowledge/{target}
+      requires_policy: true
+      audit: true
+    - id: resolve
+      permission: iam.alerts.resolve
+      method: POST
+      endpoint: /iam/commands/alerts/resolve/{target}
+      requires_policy: true
+      audit: true
+  - id: sso
+    label: SSO Providers
+    path: /iam/security/sso
+    route_name: iam.sso
+    component: IAM/Sso.vue
+    priority: P2
+    navigation: true
+    permission: iam.sso.view
+    content:
+    - OIDC provider
+    - mapping
+    - secret reference
+    actions:
+    - id: configure
+      permission: iam.sso.configure
+      method: POST
+      endpoint: /iam/commands/sso/configure
+      requires_policy: true
+      audit: true
+- label: Audit & Monitoring
+  pages:
+  - id: login-history
+    label: Login History
+    path: /iam/audit/login-history
+    route_name: iam.login-history
+    component: IAM/LoginHistory.vue
+    priority: P0
+    navigation: true
+    permission: iam.login-history.view
+    content:
+    - Result
+    - reason
+    - time
+    - IP
+    - device
+    actions:
+    - id: export
+      permission: iam.login-history.export
+      method: POST
+      endpoint: /iam/commands/login-history/export
+      requires_policy: true
+      audit: true
+  - id: audit-logs
+    label: Activity Logs
+    path: /iam/audit-logs
+    route_name: iam.audit-logs
+    component: IAM/AuditLogs.vue
+    priority: P0
+    navigation: true
+    permission: iam.audit-logs.view
+    content:
+    - Actor
+    - target
+    - action
+    - redacted diff
+    - correlation ID
+    actions:
+    - id: export
+      permission: iam.audit-logs.export
+      method: POST
+      endpoint: /iam/commands/audit-logs/export
+      requires_policy: true
+      audit: true
+  - id: permission-history
+    label: Permission History
+    path: /iam/audit/permissions
+    route_name: iam.permission-history
+    component: IAM/PermissionHistory.vue
+    priority: P0
+    navigation: true
+    permission: iam.permission-history.view
+    content:
+    - Grant/revoke
+    - actor
+    - before/after
+    - reason
+    actions:
+    - id: export
+      permission: iam.permission-history.export
+      method: POST
+      endpoint: /iam/commands/permission-history/export
+      requires_policy: true
+      audit: true
+- label: Access Reports
+  pages:
+  - id: reports.users
+    label: User-wise Access
+    path: /iam/reports/users
+    route_name: iam.reports.users
+    component: IAM/Reports/Users.vue
+    priority: P1
+    navigation: true
+    permission: iam.reports.users.view
+    content:
+    - Effective permissions and scopes
+    actions:
+    - id: export
+      permission: iam.reports.users.export
+      method: POST
+      endpoint: /iam/commands/reports/users/export
+      requires_policy: true
+      audit: true
+  - id: reports.roles
+    label: Role-wise Access
+    path: /iam/reports/roles
+    route_name: iam.reports.roles
+    component: IAM/Reports/Roles.vue
+    priority: P1
+    navigation: true
+    permission: iam.reports.roles.view
+    content:
+    - Role membership and grants
+    actions:
+    - id: export
+      permission: iam.reports.roles.export
+      method: POST
+      endpoint: /iam/commands/reports/roles/export
+      requires_policy: true
+      audit: true
+  - id: reports.security
+    label: Security Reports
+    path: /iam/reports/security
+    route_name: iam.reports.security
+    component: IAM/Reports/Security.vue
+    priority: P1
+    navigation: true
+    permission: iam.reports.security.view
+    content:
+    - MFA gaps
+    - dormant accounts
+    - expiry
+    - failed logins
+    actions:
+    - id: export
+      permission: iam.reports.security.export
+      method: POST
+      endpoint: /iam/commands/reports/security/export
+      requires_policy: true
+      audit: true
+- label: IAM Settings
+  pages:
+  - id: settings.user-types
+    label: User Types
+    path: /iam/settings/user-types
+    route_name: iam.settings.user-types
+    component: IAM/Settings/UserTypes.vue
+    priority: P0
+    navigation: true
+    permission: iam.settings.user-types.view
+    content:
+    - Classification
+    - protected types
+    actions:
+    - id: configure
+      permission: iam.settings.user-types.configure
+      method: POST
+      endpoint: /iam/commands/settings/user-types/configure
+      requires_policy: true
+      audit: true
+  - id: settings.account
+    label: Account Policies
+    path: /iam/settings/account
+    route_name: iam.settings.account
+    component: IAM/Settings/Account.vue
+    priority: P0
+    navigation: true
+    permission: iam.settings.account.view
+    content:
+    - Lifecycle
+    - inactivity
+    - session limits
+    actions:
+    - id: configure
+      permission: iam.settings.account.configure
+      method: POST
+      endpoint: /iam/commands/settings/account/configure
+      requires_policy: true
+      audit: true
+  - id: settings.auth
+    label: Authentication Settings
+    path: /iam/settings/auth
+    route_name: iam.settings.auth
+    component: IAM/Settings/Auth.vue
+    priority: P0
+    navigation: true
+    permission: iam.settings.auth.view
+    content:
+    - Login identifiers
+    - provider settings
+    actions:
+    - id: configure
+      permission: iam.settings.auth.configure
+      method: POST
+      endpoint: /iam/commands/settings/auth/configure
+      requires_policy: true
+      audit: true
+  - id: settings.notifications
+    label: Notification Settings
+    path: /iam/settings/notifications
+    route_name: iam.settings.notifications
+    component: IAM/Settings/Notifications.vue
+    priority: P0
+    navigation: true
+    permission: iam.settings.notifications.view
+    content:
+    - Templates
+    - channels
+    - mandatory events
+    actions:
+    - id: configure
+      permission: iam.settings.notifications.configure
+      method: POST
+      endpoint: /iam/commands/settings/notifications/configure
+      requires_policy: true
+      audit: true
+  - id: settings.retention
+    label: Retention Settings
+    path: /iam/settings/retention
+    route_name: iam.settings.retention
+    component: IAM/Settings/Retention.vue
+    priority: P0
+    navigation: true
+    permission: iam.settings.retention.view
+    content:
+    - Audit retention
+    - export retention
+    - legal hold
+    actions:
+    - id: configure
+      permission: iam.settings.retention.configure
+      method: POST
+      endpoint: /iam/commands/settings/retention/configure
+      requires_policy: true
+      audit: true
+- label: Self Service
+  pages:
+  - id: profile
+    label: My Profile
+    path: /account/profile
+    route_name: iam.profile
+    component: IAM/Profile.vue
+    priority: P0
+    navigation: true
+    permission: iam.profile.view
+    content:
+    - Permitted personal fields
+    actions:
+    - id: edit
+      permission: iam.profile.edit
+      method: PATCH
+      endpoint: /iam/commands/profile/edit
+      requires_policy: true
+      audit: true
+  - id: profile.password
+    label: Change Password
+    path: /account/password
+    route_name: iam.profile.password
+    component: IAM/Profile/Password.vue
+    priority: P0
+    navigation: true
+    permission: iam.profile.password.view
+    content:
+    - Current password
+    - new password
+    actions:
+    - id: change
+      permission: iam.profile.password.change
+      method: POST
+      endpoint: /iam/commands/profile/password/change
+      requires_policy: true
+      audit: true
+  - id: profile.mfa
+    label: My MFA
+    path: /account/mfa
+    route_name: iam.profile.mfa
+    component: IAM/Profile/Mfa.vue
+    priority: P0
+    navigation: true
+    permission: iam.profile.mfa.view
+    content:
+    - Enrollment
+    - recovery codes
+    actions:
+    - id: enroll
+      permission: iam.profile.mfa.enroll
+      method: POST
+      endpoint: /iam/commands/profile/mfa/enroll
+      requires_policy: true
+      audit: true
+    - id: recover
+      permission: iam.profile.mfa.recover
+      method: POST
+      endpoint: /iam/commands/profile/mfa/recover
+      requires_policy: true
+      audit: true
+  - id: profile.sessions
+    label: My Sessions
+    path: /account/sessions
+    route_name: iam.profile.sessions
+    component: IAM/Profile/Sessions.vue
+    priority: P0
+    navigation: true
+    permission: iam.profile.sessions.view
+    content:
+    - Own sessions only
+    actions:
+    - id: revoke
+      permission: iam.profile.sessions.revoke
+      method: POST
+      endpoint: /iam/commands/profile/sessions/revoke
+      requires_policy: true
+      audit: true
+  - id: profile.preferences
+    label: Preferences
+    path: /account/preferences
+    route_name: iam.profile.preferences
+    component: IAM/Profile/Preferences.vue
+    priority: P0
+    navigation: true
+    permission: iam.profile.preferences.view
+    content:
+    - Language
+    - timezone
+    - theme
+    - landing page
+    - notifications
+    actions:
+    - id: edit
+      permission: iam.profile.preferences.edit
+      method: PATCH
+      endpoint: /iam/commands/profile/preferences/edit
+      requires_policy: true
+      audit: true
+cross_cutting:
+  errors:
+  - 401
+  - 403
+  - 404
+  - 409
+  - 419
+  - 422
+  - 429
+  - 500
+  states:
+  - loading
+  - empty
+  - no-results
+  - error
+  - forbidden
+  - saving
+  - success
+  self_service: own identity only; no arbitrary target ID
+  exports: queued; reauthorize at generation and download; signed expiring link
+  permission_registry: all listed keys plus host module manifests; validate uniqueness in CI
